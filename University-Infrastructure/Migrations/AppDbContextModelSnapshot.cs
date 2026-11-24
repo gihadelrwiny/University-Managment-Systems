@@ -389,6 +389,33 @@ namespace University_Infrastructure.Migrations
                     b.ToTable("Courses", (string)null);
                 });
 
+            modelBuilder.Entity("University_Domain.Entities.CourseEnrollment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("CourseId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("CourseEnrollments", (string)null);
+                });
+
             modelBuilder.Entity("University_Domain.Entities.DoctorProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -937,6 +964,37 @@ namespace University_Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("University_Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RevokedOnUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshToken");
+                });
+
             modelBuilder.Entity("University_Domain.Entities.StudentProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -1090,6 +1148,25 @@ namespace University_Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Doctor");
+                });
+
+            modelBuilder.Entity("University_Domain.Entities.CourseEnrollment", b =>
+                {
+                    b.HasOne("University_Domain.Entities.Course", "Course")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("University_Domain.Entities.StudentProfile", "Student")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("University_Domain.Entities.DoctorProfile", b =>
@@ -1273,6 +1350,17 @@ namespace University_Infrastructure.Migrations
                     b.Navigation("Quiz");
                 });
 
+            modelBuilder.Entity("University_Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("University_Domain.Entities.ApplicationUser", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("University_Domain.Entities.StudentProfile", b =>
                 {
                     b.HasOne("University_Domain.Entities.ApplicationUser", "User")
@@ -1291,6 +1379,8 @@ namespace University_Infrastructure.Migrations
                     b.Navigation("DoctorProfile");
 
                     b.Navigation("Notifications");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("StudentProfile");
                 });
@@ -1317,6 +1407,8 @@ namespace University_Infrastructure.Migrations
                     b.Navigation("Assignments");
 
                     b.Navigation("AttendanceSessions");
+
+                    b.Navigation("Enrollments");
 
                     b.Navigation("Lectures");
 
@@ -1374,6 +1466,8 @@ namespace University_Infrastructure.Migrations
             modelBuilder.Entity("University_Domain.Entities.StudentProfile", b =>
                 {
                     b.Navigation("AttendanceRecords");
+
+                    b.Navigation("Enrollments");
 
                     b.Navigation("MaintenanceRequests");
                 });

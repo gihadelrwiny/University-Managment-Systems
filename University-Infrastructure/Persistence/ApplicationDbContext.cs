@@ -17,6 +17,8 @@ public class AppDbContext : DbContext
     // Academic
     public DbSet<Course> Courses => Set<Course>();
 
+    public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+
     // Attendance
     public DbSet<AttendanceSession> AttendanceSessions => Set<AttendanceSession>();
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();

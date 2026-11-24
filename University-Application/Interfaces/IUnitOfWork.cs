@@ -13,6 +13,10 @@ namespace University_Application.Interfaces
         IRepository<DoctorProfile> DoctorProfiles { get; }
         IRepository<RefreshToken> RefreshTokens { get; }
 
+        ICourseRepository Courses { get; }
+        IRepository<CourseEnrollment> CourseEnrollments { get; }
+        IRepository<Lecture> Lectures { get; }
+
         Task<int> SaveChangesAsync(
             CancellationToken cancellationToken = default);
 

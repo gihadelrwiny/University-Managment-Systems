@@ -15,6 +15,7 @@ namespace University_Domain.Entities
         public ApplicationUser User { get; set; } = null!;
         public ICollection<AttendanceRecord> AttendanceRecords { get; set; } = new List<AttendanceRecord>();
         public ICollection<MaintenanceRequest> MaintenanceRequests { get; set; } = new List<MaintenanceRequest>();
+        public ICollection<CourseEnrollment> Enrollments { get; set; } = new List<CourseEnrollment>();  
     }
 
 }

@@ -22,6 +22,8 @@ namespace University_Domain.Entities
         public ICollection<Assignment> Assignments { get; set; }= new List<Assignment>();
 
         public ICollection<Quiz> Quizzes { get; set; } = new List<Quiz>();
+
+        public ICollection<CourseEnrollment> Enrollments { get; set; } = new List<CourseEnrollment>();
     }
 
 }

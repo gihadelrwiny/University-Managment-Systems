@@ -20,6 +20,10 @@ namespace University_Infrastructure.Persistence.Repositories
         private IRepository<RefreshToken>? _refreshTokens;
         private IRepository<DoctorProfile>? _doctorProfiles;
 
+        private ICourseRepository? _courses;
+        private IRepository<CourseEnrollment>? _courseEnrollments;
+        private IRepository<Lecture>? _lectures;
+
         public UnitOfWork(AppDbContext context)
         {
             _context = context;
@@ -35,6 +39,16 @@ namespace University_Infrastructure.Persistence.Repositories
             _doctorProfiles ??= new Repository<DoctorProfile>(_context);
         public IRepository<RefreshToken> RefreshTokens =>
        _refreshTokens ??= new Repository<RefreshToken>(_context);
+
+        public ICourseRepository Courses =>
+            _courses ??= new CourseRepository(_context);
+
+        public IRepository<CourseEnrollment> CourseEnrollments =>
+            _courseEnrollments ??= new Repository<CourseEnrollment>(_context);
+
+        public IRepository<Lecture> Lectures =>
+            _lectures ??= new Repository<Lecture>(_context);
+
 
         public async Task<int> SaveChangesAsync(
             CancellationToken cancellationToken = default)
