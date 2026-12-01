@@ -75,5 +75,34 @@ namespace University_Managment_System.Controllers
 
             return Ok(result);
         }
+
+        [HttpPut("{courseId:int}/doctor")]
+        public async Task<IActionResult> AssignDoctor(
+            int courseId,
+            AssignDoctorRequest request,
+            CancellationToken ct)
+        {
+            var result = await courseService.AssignDoctorAsync(
+                courseId, request, ct);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [HttpDelete("{courseId:int}")]
+        public async Task<IActionResult> DeleteCourse(
+            int courseId,
+            CancellationToken ct)
+        {
+            var result = await courseService.DeleteCourseAsync(
+                courseId, ct);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
     }
 }

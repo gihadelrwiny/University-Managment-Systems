@@ -33,29 +33,39 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+// File storage (lecture materials and assignment submissions)
+builder.Services.Configure<StorageOptions>(
+    builder.Configuration.GetSection(StorageOptions.SectionName));
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+
 // Courses and Lecturse management
 builder.Services.AddScoped<IAdminCourseService, AdminCourseService>();
 builder.Services.AddScoped<IDoctorCourseService, DoctorCourseService>();
 builder.Services.AddScoped<IStudentCourseService, StudentCourseService>();
 builder.Services.AddScoped<ILectureService, LectureService>();
+builder.Services.AddScoped<ILectureMaterialService, LectureMaterialService>();
+
+// Assignments
+builder.Services.AddScoped<IDoctorAssignmentService, DoctorAssignmentService>();
+builder.Services.AddScoped<IStudentAssignmentService, StudentAssignmentService>();
 
 //  JWT authentication
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = jwt.Issuer,
-            ValidateAudience = true,
-            ValidAudience = jwt.Audience,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
-        };
-    });
+        ValidateIssuer = true,
+        ValidIssuer = jwt.Issuer,
+        ValidateAudience = true,
+        ValidAudience = jwt.Audience,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
 builder.Services.AddAuthorization();
 
@@ -64,6 +74,28 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Admins cannot register, so the first admin is seeded from configuration.
+try
+{
+    var adminSeed = app.Configuration
+        .GetSection(AdminSeedOptions.SectionName)
+        .Get<AdminSeedOptions>();
+
+    if (adminSeed is not null)
+    {
+        using var scope = app.Services.CreateScope();
+
+        await AdminSeeder.SeedAsync(
+            scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<ApplicationUser>>(),
+            adminSeed);
+    }
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "Admin seeding was skipped. Make sure the database is migrated.");
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

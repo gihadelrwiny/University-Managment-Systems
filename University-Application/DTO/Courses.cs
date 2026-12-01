@@ -21,6 +21,10 @@ namespace University_Application.DTO
         [Required, MinLength(1)] List<int> StudentIds
     );
 
+    public sealed record AssignDoctorRequest(
+        [Range(1, int.MaxValue)] int DoctorId
+    );
+
     public sealed record CourseResponse(
         int Id,
         string CourseCode,

@@ -112,6 +112,62 @@ namespace University_Infrastructure.Services
             return await IssueTokensAsync(oldToken.User, ct);
         }
 
+        public async Task<Result<string>> ChangePasswordAsync(
+            int userId,
+            ChangePasswordRequest request,
+            CancellationToken ct)
+        {
+            ApplicationUser? user = await unitOfWork.Users.GetByIdAsync(
+                userId,
+                cancellationToken: ct);
+
+            if (user is null || !user.IsActive)
+            {
+                return Result<string>.Failure("User not found.");
+            }
+
+            var verification = passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.CurrentPassword);
+
+            if (verification == PasswordVerificationResult.Failed)
+            {
+                return Result<string>.Failure(
+                    "Current password is incorrect.");
+            }
+
+            if (request.CurrentPassword == request.NewPassword)
+            {
+                return Result<string>.Failure(
+                    "The new password must be different from the current password.");
+            }
+
+            user.PasswordHash = passwordHasher.HashPassword(
+                user,
+                request.NewPassword);
+
+            user.UpdatedAt = DateTime.UtcNow;
+
+            unitOfWork.Users.Update(user);
+
+            // Sign out every other session: old refresh tokens stop working.
+            var activeTokens = await unitOfWork.RefreshTokens.FindAsync(
+                rt => rt.UserId == userId && rt.RevokedOnUtc == null,
+                cancellationToken: ct);
+
+            foreach (RefreshToken token in activeTokens)
+            {
+                token.RevokedOnUtc = DateTime.UtcNow;
+
+                unitOfWork.RefreshTokens.Update(token);
+            }
+
+            await unitOfWork.SaveChangesAsync(ct);
+
+            return Result<string>.Success("Password changed successfully.");
+        }
+
         private async Task<Result<AuthResponse>> IssueTokensAsync(
             ApplicationUser user,
             CancellationToken ct)
@@ -133,7 +189,8 @@ namespace University_Infrastructure.Services
                 new AuthResponse(
                     accessToken,
                     refreshToken.Token,
-                    accessTokenExpiresOnUtc));
+                    accessTokenExpiresOnUtc,
+                    user.Role.ToString()));
         }
     }
 }

@@ -16,6 +16,12 @@ namespace University_Application.Interfaces
         ICourseRepository Courses { get; }
         IRepository<CourseEnrollment> CourseEnrollments { get; }
         IRepository<Lecture> Lectures { get; }
+        IRepository<LectureMaterial> LectureMaterials { get; }
+
+        IRepository<Assignment> Assignments { get; }
+        IRepository<AssignmentSubmission> AssignmentSubmissions { get; }
+        IRepository<AssignmentAttachment> AssignmentAttachments { get; }
+        IRepository<AssignmentGrade> AssignmentGrades { get; }
 
         Task<int> SaveChangesAsync(
             CancellationToken cancellationToken = default);

@@ -25,5 +25,14 @@ namespace University_Application.Interfaces.Iservice
             int courseId,
             int studentId,
             CancellationToken ct);
+
+        Task<Result<CourseResponse>> AssignDoctorAsync(
+            int courseId,
+            AssignDoctorRequest request,
+            CancellationToken ct);
+
+        Task<Result<string>> DeleteCourseAsync(
+            int courseId,
+            CancellationToken ct);
     }
 }

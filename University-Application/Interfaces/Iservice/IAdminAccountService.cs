@@ -16,5 +16,19 @@ namespace University_Application.Interfaces.Iservice
         Task<Result<string>> CreateDoctorAsync(
             CreateDoctorRequest request,
             CancellationToken ct);
+
+        Task<Result<IReadOnlyList<StudentAccountResponse>>> GetStudentsAsync(
+            CancellationToken ct);
+
+        Task<Result<IReadOnlyList<DoctorAccountResponse>>> GetDoctorsAsync(
+            CancellationToken ct);
+
+        Task<Result<string>> DeleteStudentAsync(
+            int studentId,
+            CancellationToken ct);
+
+        Task<Result<string>> DeleteDoctorAsync(
+            int doctorId,
+            CancellationToken ct);
     }
 }

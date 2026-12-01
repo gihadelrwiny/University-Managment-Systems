@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using University_Application.Interfaces.Iservice;
 using University_Application.DTO;
+using University_Managment_System.Extensions;
 
 namespace University_Managment_System.Controllers
 {
@@ -32,6 +34,21 @@ namespace University_Managment_System.Controllers
 
             if (!result.IsSuccess)
                 return Unauthorized(result);
+
+            return Ok(result);
+        }
+
+        [Authorize]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword(
+            ChangePasswordRequest request,
+            CancellationToken ct)
+        {
+            var result = await authService.ChangePasswordAsync(
+                User.GetUserId(), request, ct);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
 
             return Ok(result);
         }

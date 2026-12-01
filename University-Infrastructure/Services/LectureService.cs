@@ -7,7 +7,8 @@ using University_Domain.Entities;
 namespace University_Infrastructure.Services
 {
     public sealed class LectureService(
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IFileStorageService fileStorage)
         : ILectureService
     {
         private const string DoctorNotFoundMessage =
@@ -155,9 +156,23 @@ namespace University_Infrastructure.Services
                 return Result<string>.Failure(LectureNotFoundMessage);
             }
 
+            var materials = await unitOfWork.LectureMaterials.FindAsync(
+                m => m.LectureId == lectureId,
+                cancellationToken: ct);
+
+            List<string> filePaths = materials
+                .Where(m => m.FilePath != null)
+                .Select(m => m.FilePath!)
+                .ToList();
+
             unitOfWork.Lectures.Delete(lecture);
 
             await unitOfWork.SaveChangesAsync(ct);
+
+            foreach (string filePath in filePaths)
+            {
+                fileStorage.Delete(filePath);
+            }
 
             return Result<string>.Success("Lecture deleted successfully.");
         }

@@ -8,7 +8,8 @@ using University_Domain.Entities;
 namespace University_Infrastructure.Services
 {
     public sealed class AdminCourseService(
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IFileStorageService fileStorage)
         : IAdminCourseService
     {
         public async Task<Result<CourseResponse>> CreateCourseAsync(
@@ -190,6 +191,88 @@ namespace University_Infrastructure.Services
             await unitOfWork.SaveChangesAsync(ct);
 
             return Result<string>.Success("Student removed from the course.");
+        }
+
+        public async Task<Result<CourseResponse>> AssignDoctorAsync(
+            int courseId,
+            AssignDoctorRequest request,
+            CancellationToken ct)
+        {
+            Course? course = await unitOfWork.Courses.GetByIdAsync(
+                courseId, cancellationToken: ct);
+
+            if (course is null)
+            {
+                return Result<CourseResponse>.Failure("Course not found.");
+            }
+
+            DoctorProfile? doctor = await unitOfWork.DoctorProfiles.GetByIdAsync(
+                request.DoctorId,
+                includes: new Expression<Func<DoctorProfile, object>>[]
+                {
+                    d => d.User
+                },
+                cancellationToken: ct);
+
+            if (doctor is null)
+            {
+                return Result<CourseResponse>.Failure("Doctor not found.");
+            }
+
+            course.DoctorId = doctor.Id;
+
+            unitOfWork.Courses.Update(course);
+
+            await unitOfWork.SaveChangesAsync(ct);
+
+            int studentsCount = await unitOfWork.Courses.GetStudentCountAsync(
+                course.Id, ct);
+
+            return Result<CourseResponse>.Success(
+                CourseResponse.From(course, doctor.User.FullName, studentsCount));
+        }
+
+        public async Task<Result<string>> DeleteCourseAsync(
+            int courseId,
+            CancellationToken ct)
+        {
+            Course? course = await unitOfWork.Courses.GetByIdAsync(
+                courseId, cancellationToken: ct);
+
+            if (course is null)
+            {
+                return Result<string>.Failure("Course not found.");
+            }
+
+            bool hasRecords = await unitOfWork.Courses.HasAcademicRecordsAsync(
+                course.Id, ct);
+
+            if (hasRecords)
+            {
+                return Result<string>.Failure(
+                    "This course has attendance sessions, assignments or quizzes " +
+                    "and cannot be deleted. Ask the doctor to deactivate it instead.");
+            }
+
+            var materials = await unitOfWork.LectureMaterials.FindAsync(
+                m => m.Lecture.CourseId == course.Id,
+                cancellationToken: ct);
+
+            List<string> filePaths = materials
+                .Where(m => m.FilePath != null)
+                .Select(m => m.FilePath!)
+                .ToList();
+
+            unitOfWork.Courses.Delete(course);
+
+            await unitOfWork.SaveChangesAsync(ct);
+
+            foreach (string filePath in filePaths)
+            {
+                fileStorage.Delete(filePath);
+            }
+
+            return Result<string>.Success("Course deleted successfully.");
         }
     }
 }

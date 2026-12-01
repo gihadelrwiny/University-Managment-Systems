@@ -15,5 +15,10 @@ namespace University_Application.Interfaces.Iservice
         Task<Result<AuthResponse>> RefreshAsync(
             RefreshRequest request,
             CancellationToken ct);
+
+        Task<Result<string>> ChangePasswordAsync(
+            int userId,
+            ChangePasswordRequest request,
+            CancellationToken ct);
     }
 }

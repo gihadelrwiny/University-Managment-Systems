@@ -33,9 +33,15 @@ namespace University_Application.DTO
         [Required] string RefreshToken
     );
 
+    public sealed record ChangePasswordRequest(
+        [Required] string CurrentPassword,
+        [Required, MinLength(8)] string NewPassword
+    );
+
     public sealed record AuthResponse(
         string AccessToken,
         string RefreshToken,
-        DateTime AccessTokenExpiresOnUtc
+        DateTime AccessTokenExpiresOnUtc,
+        string Role
     );
 }

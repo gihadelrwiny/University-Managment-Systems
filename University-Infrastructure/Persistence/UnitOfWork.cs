@@ -23,6 +23,12 @@ namespace University_Infrastructure.Persistence.Repositories
         private ICourseRepository? _courses;
         private IRepository<CourseEnrollment>? _courseEnrollments;
         private IRepository<Lecture>? _lectures;
+        private IRepository<LectureMaterial>? _lectureMaterials;
+
+        private IRepository<Assignment>? _assignments;
+        private IRepository<AssignmentSubmission>? _assignmentSubmissions;
+        private IRepository<AssignmentAttachment>? _assignmentAttachments;
+        private IRepository<AssignmentGrade>? _assignmentGrades;
 
         public UnitOfWork(AppDbContext context)
         {
@@ -48,6 +54,21 @@ namespace University_Infrastructure.Persistence.Repositories
 
         public IRepository<Lecture> Lectures =>
             _lectures ??= new Repository<Lecture>(_context);
+
+        public IRepository<LectureMaterial> LectureMaterials =>
+            _lectureMaterials ??= new Repository<LectureMaterial>(_context);
+
+        public IRepository<Assignment> Assignments =>
+            _assignments ??= new Repository<Assignment>(_context);
+
+        public IRepository<AssignmentSubmission> AssignmentSubmissions =>
+            _assignmentSubmissions ??= new Repository<AssignmentSubmission>(_context);
+
+        public IRepository<AssignmentAttachment> AssignmentAttachments =>
+            _assignmentAttachments ??= new Repository<AssignmentAttachment>(_context);
+
+        public IRepository<AssignmentGrade> AssignmentGrades =>
+            _assignmentGrades ??= new Repository<AssignmentGrade>(_context);
 
 
         public async Task<int> SaveChangesAsync(
